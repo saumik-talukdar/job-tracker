@@ -1,0 +1,64 @@
+from sqlalchemy import Select, select
+from sqlalchemy.orm import Session, selectinload
+
+from app.models.application import Application
+from app.models.enums import ApplicationStatus
+from app.models.status_history import StatusHistory
+from app.schemas.application import ApplicationCreate
+
+
+def _owned_query(application_id: int, user_id: int) -> Select[tuple[Application]]:
+    return (
+        select(Application)
+        .where(Application.id == application_id, Application.user_id == user_id)
+        .options(selectinload(Application.history))
+        .execution_options(populate_existing=True)
+    )
+
+
+def get_owned(db: Session, application_id: int, user_id: int) -> Application | None:
+    return db.scalar(_owned_query(application_id, user_id))
+
+
+def create(db: Session, user_id: int, data: ApplicationCreate) -> Application:
+    application = Application(
+        user_id=user_id,
+        **data.model_dump(),
+        history=[StatusHistory(from_status=None, to_status=data.status)],
+    )
+    db.add(application)
+    db.commit()
+    db.refresh(application)
+    return application
+
+
+def update(db: Session, application: Application, changes: dict) -> Application:
+    for field, value in changes.items():
+        setattr(application, field, value)
+    low, high = application.salary_min, application.salary_max
+    if low is not None and high is not None and low > high:
+        db.rollback()
+        raise ValueError("salary_min must not exceed salary_max")
+    db.commit()
+    db.refresh(application)
+    return application
+
+
+def delete(db: Session, application: Application) -> None:
+    db.delete(application)
+    db.commit()
+
+
+def change_status(
+    db: Session, application: Application, new_status: ApplicationStatus
+) -> Application:
+    if new_status == application.status:
+        return application
+    application.history.append(
+        StatusHistory(from_status=application.status, to_status=new_status)
+    )
+    application.status = new_status
+    db.commit()
+    return db.execute(
+        _owned_query(application.id, application.user_id)
+    ).scalar_one()
