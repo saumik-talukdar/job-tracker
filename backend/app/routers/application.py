@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.deps import CurrentUser, DbSession
 from app.models.application import Application
 from app.models.status_history import StatusHistory
-from app.schemas.application import ApplicationCreate, ApplicationRead, ApplicationUpdate
+from app.schemas.application import ApplicationCreate, ApplicationRead, ApplicationUpdate, StatusChange
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
@@ -70,3 +70,21 @@ def delete_application(
     application = get_owned_application(db, application_id, current_user.id)
     db.delete(application)
     db.commit()
+
+
+@router.patch("/{application_id}/status", response_model=ApplicationRead)
+def change_status(
+    application_id: int,
+    payload: StatusChange,
+    db: DbSession,
+    current_user: CurrentUser,
+):
+    application = get_owned_application(db, application_id, current_user.id)
+    if payload.status != application.status:
+        application.history.append(
+            StatusHistory(from_status=application.status, to_status=payload.status)
+        )
+        application.status = payload.status
+        db.commit()
+        db.refresh(application)
+    return application
