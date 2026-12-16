@@ -4,3 +4,5 @@ pydantic-settings
 sqlalchemy
 psycopg[binary]
 alembic
+pyjwt
+pwdlib[bcrypt]
