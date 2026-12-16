@@ -1,11 +1,17 @@
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.deps import CurrentUser, DbSession
 from app.models.application import Application
 from app.models.status_history import StatusHistory
-from app.schemas.application import ApplicationCreate, ApplicationRead, ApplicationUpdate, StatusChange
+from app.schemas.application import (
+    ApplicationCreate,
+    ApplicationRead,
+    ApplicationUpdate,
+    StatusChange,
+    ApplicationDetail,
+)
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
@@ -13,10 +19,12 @@ router = APIRouter(prefix="/applications", tags=["applications"])
 def get_owned_application(
     db: Session, application_id: int, user_id: int
 ) -> Application:
+    
     application = db.scalar(
-        select(Application).where(
-            Application.id == application_id, Application.user_id == user_id
-        )
+        select(Application)
+        .where(Application.id == application_id, Application.user_id == user_id)
+        .options(selectinload(Application.history))
+        .execution_options(populate_existing=True)
     )
     if application is None:
         # 404, not 403: don't reveal that another user's id exists.
@@ -39,7 +47,7 @@ def create_application(
     return application
 
 
-@router.get("/{application_id}", response_model=ApplicationRead)
+@router.get("/{application_id}", response_model=ApplicationDetail)
 def get_application(application_id: int, db: DbSession, current_user: CurrentUser):
     return get_owned_application(db, application_id, current_user.id)
 
@@ -72,7 +80,7 @@ def delete_application(
     db.commit()
 
 
-@router.patch("/{application_id}/status", response_model=ApplicationRead)
+@router.patch("/{application_id}/status", response_model=ApplicationDetail)
 def change_status(
     application_id: int,
     payload: StatusChange,
@@ -86,5 +94,5 @@ def change_status(
         )
         application.status = payload.status
         db.commit()
-        db.refresh(application)
+        application = get_owned_application(db, application_id, current_user.id)
     return application

@@ -105,3 +105,16 @@ class ApplicationRead(BaseModel):
 
 class StatusChange(BaseModel):
     status: ApplicationStatus
+
+
+class StatusHistoryRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    from_status: ApplicationStatus | None
+    to_status: ApplicationStatus
+    changed_at: datetime
+
+
+class ApplicationDetail(ApplicationRead):
+    history: list[StatusHistoryRead]
