@@ -7,3 +7,4 @@ alembic
 pyjwt
 pwdlib[bcrypt]
 pydantic[email]
+python-multipart
