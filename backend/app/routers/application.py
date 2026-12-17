@@ -1,5 +1,6 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, Query
 from sqlalchemy.orm import Session
+from typing import Annotated
 
 from app.deps import CurrentUser, DbSession
 from app.models.application import Application
@@ -8,6 +9,8 @@ from app.schemas.application import (
     ApplicationDetail,
     ApplicationRead,
     ApplicationUpdate,
+    ApplicationList,
+    ApplicationQuery,
     StatusChange,
 )
 from app.services import application_service
@@ -68,3 +71,17 @@ def change_status(
 ):
     application = _get_or_404(db, application_id, current_user.id)
     return application_service.change_status(db, application, payload.status)
+
+@router.get("", response_model=ApplicationList)
+def list_applications(
+    params: Annotated[ApplicationQuery, Query()],
+    db: DbSession,
+    current_user: CurrentUser,
+):
+    items, total = application_service.list_for_user(db, current_user.id, params)
+    return ApplicationList(
+        items=[ApplicationRead.model_validate(item) for item in items],
+        total=total,
+        page=params.page,
+        page_size=params.page_size,
+    )

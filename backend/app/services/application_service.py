@@ -1,10 +1,10 @@
-from sqlalchemy import Select, select
+from sqlalchemy import Select, select, func
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.application import Application
 from app.models.enums import ApplicationStatus
 from app.models.status_history import StatusHistory
-from app.schemas.application import ApplicationCreate
+from app.schemas.application import ApplicationCreate, ApplicationQuery
 
 
 def _owned_query(application_id: int, user_id: int) -> Select[tuple[Application]]:
@@ -62,3 +62,19 @@ def change_status(
     return db.execute(
         _owned_query(application.id, application.user_id)
     ).scalar_one()
+
+def list_for_user(
+    db: Session, user_id: int, params: ApplicationQuery
+) -> tuple[list[Application], int]:
+    conditions = [Application.user_id == user_id]
+    total = db.scalar(
+        select(func.count()).select_from(Application).where(*conditions)
+    ) or 0
+    items = db.scalars(
+        select(Application)
+        .where(*conditions)
+        .order_by(Application.applied_date.desc(), Application.id.desc())
+        .offset((params.page - 1) * params.page_size)
+        .limit(params.page_size)
+    ).all()
+    return list(items), total

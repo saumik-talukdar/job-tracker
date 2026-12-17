@@ -102,6 +102,20 @@ class ApplicationRead(BaseModel):
     created_at: datetime
     updated_at: datetime
 
+class ApplicationQuery(BaseModel):
+    """Query-string parameters for GET /applications, validated by Pydantic."""
+
+    model_config = ConfigDict(extra="forbid")  # a typo like ?statuss=offer gives 422
+
+    page: int = Field(default=1, ge=1)
+    page_size: int = Field(default=20, ge=1, le=100)
+
+
+class ApplicationList(BaseModel):
+    items: list[ApplicationRead]
+    total: int
+    page: int
+    page_size: int
 
 class StatusChange(BaseModel):
     status: ApplicationStatus
