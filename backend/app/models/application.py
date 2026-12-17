@@ -8,8 +8,8 @@ from app.db.base import Base
 from app.models.enums import ApplicationStatus, status_type
 
 if TYPE_CHECKING:
+    from app.models.note import Note
     from app.models.status_history import StatusHistory
-
 
 class Application(Base):
     __tablename__ = "applications"
@@ -42,4 +42,11 @@ class Application(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
         order_by="StatusHistory.id",
+    )
+
+    notes: Mapped[list["Note"]] = relationship(
+        back_populates="application",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="Note.id.desc()",
     )
