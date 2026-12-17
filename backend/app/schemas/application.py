@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models.enums import ApplicationStatus
+from app.schemas.note import NoteRead
 
 
 class _ApplicationRules(BaseModel):
@@ -152,3 +153,4 @@ class StatusHistoryRead(BaseModel):
 
 class ApplicationDetail(ApplicationRead):
     history: list[StatusHistoryRead]
+    notes: list[NoteRead]

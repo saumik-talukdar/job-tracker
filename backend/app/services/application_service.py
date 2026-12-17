@@ -11,7 +11,7 @@ def _owned_query(application_id: int, user_id: int) -> Select[tuple[Application]
     return (
         select(Application)
         .where(Application.id == application_id, Application.user_id == user_id)
-        .options(selectinload(Application.history))
+        .options(selectinload(Application.history),selectinload(Application.notes))
         .execution_options(populate_existing=True)
     )
 
