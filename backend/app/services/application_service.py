@@ -1,4 +1,4 @@
-from sqlalchemy import Select, select, func, ColumnElement
+from sqlalchemy import Select, select, func, ColumnElement, or_
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.application import Application
@@ -63,6 +63,20 @@ def change_status(
         _owned_query(application.id, application.user_id)
     ).scalar_one()
 
+
+SORT_ORDERS = {
+    "applied_date": [Application.applied_date.asc(), Application.id.asc()],
+    "-applied_date": [Application.applied_date.desc(), Application.id.desc()],
+    "company": [func.lower(Application.company).asc(), Application.id.asc()],
+    "-company": [func.lower(Application.company).desc(), Application.id.desc()],
+}
+
+
+def _escape_like(value: str) -> str:
+    # Without this, searching for "%" or "_" would act as a wildcard.
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def _conditions(user_id: int, params: ApplicationQuery) -> list[ColumnElement[bool]]:
     conditions = [Application.user_id == user_id]
     if params.status is not None:
@@ -73,6 +87,14 @@ def _conditions(user_id: int, params: ApplicationQuery) -> list[ColumnElement[bo
         conditions.append(Application.applied_date >= params.from_date)
     if params.to_date is not None:
         conditions.append(Application.applied_date <= params.to_date)
+    if params.q:
+        pattern = f"%{_escape_like(params.q)}%"
+        conditions.append(
+            or_(
+                Application.company.ilike(pattern, escape="\\"),
+                Application.role_title.ilike(pattern, escape="\\"),
+            )
+        )
     return conditions
 
 
@@ -86,9 +108,8 @@ def list_for_user(
     items = db.scalars(
         select(Application)
         .where(*conditions)
-        .order_by(Application.applied_date.desc(), Application.id.desc())
+        .order_by(*SORT_ORDERS[params.sort])
         .offset((params.page - 1) * params.page_size)
         .limit(params.page_size)
     ).all()
     return list(items), total
-

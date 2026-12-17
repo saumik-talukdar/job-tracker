@@ -1,4 +1,5 @@
 from datetime import date, datetime, timezone
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -111,6 +112,17 @@ class ApplicationQuery(BaseModel):
     source: str | None = Field(default=None, max_length=50)
     from_date: date | None = None
     to_date: date | None = None
+    q: str | None = Field(default=None, max_length=100)
+    sort: Literal["applied_date", "-applied_date", "company", "-company"] = (
+        "-applied_date"
+    )
+
+    @field_validator("q")
+    @classmethod
+    def strip_query(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return value.strip() or None
 
     @model_validator(mode="after")
     def check_date_range(self):
