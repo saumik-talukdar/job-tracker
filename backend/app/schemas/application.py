@@ -103,12 +103,20 @@ class ApplicationRead(BaseModel):
     updated_at: datetime
 
 class ApplicationQuery(BaseModel):
-    """Query-string parameters for GET /applications, validated by Pydantic."""
-
-    model_config = ConfigDict(extra="forbid")  # a typo like ?statuss=offer gives 422
+    model_config = ConfigDict(extra="forbid")
 
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=20, ge=1, le=100)
+    status: ApplicationStatus | None = None
+    source: str | None = Field(default=None, max_length=50)
+    from_date: date | None = None
+    to_date: date | None = None
+
+    @model_validator(mode="after")
+    def check_date_range(self):
+        if self.from_date and self.to_date and self.from_date > self.to_date:
+            raise ValueError("from_date must not be after to_date")
+        return self
 
 
 class ApplicationList(BaseModel):

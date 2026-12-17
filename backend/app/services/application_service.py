@@ -1,4 +1,4 @@
-from sqlalchemy import Select, select, func
+from sqlalchemy import Select, select, func, ColumnElement
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.application import Application
@@ -63,10 +63,23 @@ def change_status(
         _owned_query(application.id, application.user_id)
     ).scalar_one()
 
+def _conditions(user_id: int, params: ApplicationQuery) -> list[ColumnElement[bool]]:
+    conditions = [Application.user_id == user_id]
+    if params.status is not None:
+        conditions.append(Application.status == params.status)
+    if params.source:
+        conditions.append(func.lower(Application.source) == params.source.lower())
+    if params.from_date is not None:
+        conditions.append(Application.applied_date >= params.from_date)
+    if params.to_date is not None:
+        conditions.append(Application.applied_date <= params.to_date)
+    return conditions
+
+
 def list_for_user(
     db: Session, user_id: int, params: ApplicationQuery
 ) -> tuple[list[Application], int]:
-    conditions = [Application.user_id == user_id]
+    conditions = _conditions(user_id, params)
     total = db.scalar(
         select(func.count()).select_from(Application).where(*conditions)
     ) or 0
@@ -78,3 +91,4 @@ def list_for_user(
         .limit(params.page_size)
     ).all()
     return list(items), total
+
