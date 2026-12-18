@@ -12,8 +12,8 @@ export function NewApplicationPage() {
         submitLabel="Add application"
         cancelTo="/applications"
         onSubmit={async (input) => {
-          await createApplication(input);
-          navigate("/applications");
+          const created = await createApplication(input);
+          navigate(`/applications/${created.id}`);
         }}
       />
     </>

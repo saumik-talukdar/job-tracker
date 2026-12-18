@@ -8,6 +8,7 @@ import { StatsPage } from "./pages/StatsPage";
 import { Layout } from "./components/Layout";
 import { EditApplicationPage } from "./pages/EditApplicationPage";
 import { NewApplicationPage } from "./pages/NewApplicationPage";
+import { ApplicationDetailPage } from "./pages/ApplicationDetailPage";
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
           <Route path="/applications" element={<ApplicationsPage />} />
+          <Route path="/applications/:id" element={<ApplicationDetailPage />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/applications/new" element={<NewApplicationPage />} />
           <Route path="/applications/:id/edit" element={<EditApplicationPage />} />

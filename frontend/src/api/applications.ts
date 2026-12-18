@@ -48,3 +48,17 @@ export function updateApplication(
     json: input,
   });
 }
+
+export function changeStatus(
+  id: number,
+  status: ApplicationStatus,
+): Promise<ApplicationDetail> {
+  return request<ApplicationDetail>(`/applications/${id}/status`, {
+    method: "PATCH",
+    json: { status },
+  });
+}
+
+export function deleteApplication(id: number): Promise<void> {
+  return request<void>(`/applications/${id}`, { method: "DELETE" });
+}

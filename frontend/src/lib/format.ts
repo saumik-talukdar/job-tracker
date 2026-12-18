@@ -41,3 +41,17 @@ export function toDateTimeLocal(value: string): string {
     `T${pad(date.getHours())}:${pad(date.getMinutes())}`
   );
 }
+export function formatSalary(
+  min: number | null,
+  max: number | null,
+): string | null {
+  const format = (value: number) => value.toLocaleString("en-US");
+  if (min !== null && max !== null) {
+    return min === max
+      ? `${format(min)} BDT / month`
+      : `${format(min)} – ${format(max)} BDT / month`;
+  }
+  if (min !== null) return `From ${format(min)} BDT / month`;
+  if (max !== null) return `Up to ${format(max)} BDT / month`;
+  return null;
+}

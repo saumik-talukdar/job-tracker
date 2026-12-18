@@ -26,10 +26,10 @@ export function EditApplicationPage() {
         key={application.id}
         initial={application}
         submitLabel="Save changes"
-        cancelTo="/applications"
+        cancelTo={`/applications/${application.id}`}
         onSubmit={async (input) => {
           await updateApplication(application.id, input);
-          navigate("/applications");
+          navigate(`/applications/${application.id}`);
         }}
       />
     </>
