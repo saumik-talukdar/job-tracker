@@ -6,6 +6,7 @@ import { APPLICATION_STATUSES, type ApplicationStatus } from "../api/types";
 import { StatusBadge } from "../components/StatusBadge";
 import { useApplication } from "../hooks/useApplication";
 import { NotesSection } from "../components/NotesSection";
+import { ErrorMessage } from "../components/ErrorMessage";
 import {
   STATUS_LABELS,
   formatDate,
@@ -27,14 +28,10 @@ export function ApplicationDetailPage() {
   if (loading && !data) return <p className="center-note">Loading…</p>;
   if (error || !data) {
     return (
-      <>
-        <p className="error" role="alert">
-          {error ?? "Application not found"}
-        </p>
-        <p>
-          <Link to="/applications">← Back to applications</Link>
-        </p>
-      </>
+      <ErrorMessage
+        message={error ?? "Application not found"}
+        backTo={{ to: "/applications", label: "Back to applications" }}
+      />
     );
   }
   const application = data;

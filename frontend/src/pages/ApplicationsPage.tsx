@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useCallback, useState, type ReactNode } from "react";
 import { listApplications } from "../api/applications";
 import {
   APPLICATION_STATUSES,
@@ -8,6 +8,8 @@ import {
 } from "../api/types";
 import { DebouncedInput } from "../components/DebouncedInput";
 import { StatusBadge } from "../components/StatusBadge";
+import { EmptyState } from "../components/EmptyState";
+import { ErrorMessage } from "../components/ErrorMessage";
 import { useFetch } from "../hooks/useFetch";
 import { STATUS_LABELS, formatDate, formatDateTime } from "../lib/format";
 
@@ -81,7 +83,7 @@ export function ApplicationsPage() {
     setSearchParams({}, { replace: true });
   }
 
-  const { data, error, loading } = useFetch(
+  const { data, error, loading, reload } = useFetch(
     JSON.stringify([page, status, sort, q, fromDate, toDate]),
     () =>
       listApplications({
@@ -96,6 +98,51 @@ export function ApplicationsPage() {
   );
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
+
+  let emptyState: ReactNode = null;
+  if (data && data.items.length === 0) {
+    if (data.total > 0) {
+      // A filter or deletion left this page past the end.
+      emptyState = (
+        <EmptyState
+          title="This page is empty"
+          action={
+            <button type="button" onClick={() => goToPage(1)}>
+              Go to the first page
+            </button>
+          }
+        >
+          There are no applications on page {page}.
+        </EmptyState>
+      );
+    } else if (hasFilters) {
+      emptyState = (
+        <EmptyState
+          title="No applications match your filters"
+          action={
+            <button type="button" onClick={clearFilters}>
+              Clear filters
+            </button>
+          }
+        >
+          Try a different search or a wider date range.
+        </EmptyState>
+      );
+    } else {
+      emptyState = (
+        <EmptyState
+          title="No applications yet"
+          action={
+            <Link to="/applications/new" className="button">
+              Add your first application
+            </Link>
+          }
+        >
+          Track every job you apply for, from first submission to offer.
+        </EmptyState>
+      );
+    }
+  }
 
   return (
     <>
@@ -172,15 +219,9 @@ export function ApplicationsPage() {
         )}
       </form>
 
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <ErrorMessage message={error} onRetry={reload} />}
       {!data && loading && <p className="center-note">Loading…</p>}
-      {data && data.items.length === 0 && (
-        <p className="center-note">No applications found.</p>
-      )}
+      {emptyState}
       {data && data.items.length > 0 && (
         <>
           <div

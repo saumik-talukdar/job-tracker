@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { getMonthly, getSummary, getUpcoming } from "../api/stats";
 import { APPLICATION_STATUSES } from "../api/types";
 import { StatusBadge } from "../components/StatusBadge";
+import { EmptyState } from "../components/EmptyState";
+import { ErrorMessage } from "../components/ErrorMessage";
 import { useFetch } from "../hooks/useFetch";
 import { formatDateTime } from "../lib/format";
 
@@ -13,7 +15,7 @@ function monthDate(month: string): Date {
 }
 
 export function StatsPage() {
-  const { data, error, loading } = useFetch("stats", async () => {
+  const { data, error, loading, reload } = useFetch("stats", async () => {
     const [summary, monthly, upcoming] = await Promise.all([
       getSummary(),
       getMonthly(),
@@ -23,14 +25,27 @@ export function StatsPage() {
   });
 
   if (loading && !data) return <p className="center-note">Loading…</p>;
-  if (error || !data) {
-    return (
-      <p className="error" role="alert">
-        {error ?? "Could not load stats"}
-      </p>
-    );
+    if (error || !data) {
+    return <ErrorMessage message={error ?? "Could not load stats"} onRetry={reload} />;
   }
   const { summary, monthly, upcoming } = data;
+  if (summary.total === 0) {
+    return (
+      <>
+        <h1>Stats</h1>
+        <EmptyState
+          title="Nothing to chart yet"
+          action={
+            <Link to="/applications/new" className="button">
+              Add an application
+            </Link>
+          }
+        >
+          Your stats appear after you add your first application.
+        </EmptyState>
+      </>
+    );
+  }
   const maxCount = Math.max(1, ...monthly.map((item) => item.count));
 
   return (

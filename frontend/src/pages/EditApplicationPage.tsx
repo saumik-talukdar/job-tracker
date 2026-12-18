@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { updateApplication } from "../api/applications";
 import { ApplicationForm } from "../components/ApplicationForm";
+import { ErrorMessage } from "../components/ErrorMessage";
 import { useApplication } from "../hooks/useApplication";
 import { parseId } from "../lib/params";
 
@@ -12,9 +13,10 @@ export function EditApplicationPage() {
   if (loading && !data) return <p className="center-note">Loading…</p>;
   if (error || !data) {
     return (
-      <p className="error" role="alert">
-        {error ?? "Application not found"}
-      </p>
+      <ErrorMessage
+        message={error ?? "Application not found"}
+        backTo={{ to: "/applications", label: "Back to applications" }}
+      />
     );
   }
   const application = data;
