@@ -30,7 +30,7 @@ jobs:
           --health-timeout 3s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql+psycopg://jobtracker:jobtracker@localhost:5432/jobtracker
+      DATABASE_URL: postgresql+psycopg://jobtracker:jobtracker@localhost:5435/jobtracker
       SECRET_KEY: ci-only-secret-not-used-anywhere-else
     steps:
       - uses: actions/checkout@v4
