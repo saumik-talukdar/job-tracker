@@ -48,3 +48,35 @@ export type ApplicationList = {
   page: number;
   page_size: number;
 };
+
+export type StatusHistoryEntry = {
+  id: number;
+  from_status: ApplicationStatus | null;
+  to_status: ApplicationStatus;
+  changed_at: string;
+};
+
+export type Note = {
+  id: number;
+  body: string;
+  created_at: string;
+};
+
+export type ApplicationDetail = Application & {
+  history: StatusHistoryEntry[];
+  notes: Note[];
+};
+
+/** Body for create and edit. `status` is only sent on create. */
+export type ApplicationInput = {
+  company: string;
+  role_title: string;
+  status?: ApplicationStatus;
+  job_url: string | null;
+  location: string | null;
+  source: string | null;
+  salary_min: number | null;
+  salary_max: number | null;
+  applied_date: string;
+  interview_date: string | null;
+};

@@ -101,6 +101,9 @@ export function ApplicationsPage() {
     <>
       <div className="page-header">
         <h1>Applications</h1>
+        <Link to="/applications/new" className="button">
+          + Add application
+        </Link>
       </div>
 
       <form

@@ -6,6 +6,8 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { StatsPage } from "./pages/StatsPage";
 import { Layout } from "./components/Layout";
+import { EditApplicationPage } from "./pages/EditApplicationPage";
+import { NewApplicationPage } from "./pages/NewApplicationPage";
 
 export default function App() {
   return (
@@ -22,6 +24,8 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/applications" element={<ApplicationsPage />} />
           <Route path="/stats" element={<StatsPage />} />
+          <Route path="/applications/new" element={<NewApplicationPage />} />
+          <Route path="/applications/:id/edit" element={<EditApplicationPage />} />
         </Route>
       </Route>
     </Routes>

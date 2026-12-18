@@ -1,5 +1,12 @@
 import { request } from "./client";
-import type { ApplicationList, ApplicationStatus, SortOption } from "./types";
+import type {
+  Application,
+  ApplicationDetail,
+  ApplicationInput,
+  ApplicationList,
+  ApplicationStatus,
+  SortOption,
+} from "./types";
 
 export type ListParams = {
   page: number;
@@ -22,4 +29,22 @@ export function listApplications(params: ListParams): Promise<ApplicationList> {
   if (params.fromDate) query.set("from_date", params.fromDate);
   if (params.toDate) query.set("to_date", params.toDate);
   return request<ApplicationList>(`/applications?${query.toString()}`);
+}
+
+export function createApplication(input: ApplicationInput): Promise<Application> {
+  return request<Application>("/applications", { method: "POST", json: input });
+}
+
+export function getApplication(id: number): Promise<ApplicationDetail> {
+  return request<ApplicationDetail>(`/applications/${id}`);
+}
+
+export function updateApplication(
+  id: number,
+  input: ApplicationInput,
+): Promise<Application> {
+  return request<Application>(`/applications/${id}`, {
+    method: "PATCH",
+    json: input,
+  });
 }

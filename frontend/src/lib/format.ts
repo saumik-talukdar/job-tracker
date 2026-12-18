@@ -24,3 +24,20 @@ export function formatDateTime(value: string): string {
     timeStyle: "short",
   });
 }
+
+const pad = (value: number) => String(value).padStart(2, "0");
+
+/** Today as YYYY-MM-DD in the browser's time zone (for <input type="date">). */
+export function todayLocal(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** Converts an ISO timestamp to the format <input type="datetime-local"> needs. */
+export function toDateTimeLocal(value: string): string {
+  const date = new Date(value);
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
+  );
+}
