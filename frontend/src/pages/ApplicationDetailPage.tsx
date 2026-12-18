@@ -5,6 +5,7 @@ import { getErrorMessage } from "../api/client";
 import { APPLICATION_STATUSES, type ApplicationStatus } from "../api/types";
 import { StatusBadge } from "../components/StatusBadge";
 import { useApplication } from "../hooks/useApplication";
+import { NotesSection } from "../components/NotesSection";
 import {
   STATUS_LABELS,
   formatDate,
@@ -189,6 +190,11 @@ export function ApplicationDetailPage() {
         </dl>
       </section>
 
+      <NotesSection
+        applicationId={application.id}
+        notes={application.notes}
+        onChanged={reload}
+      />
       <section className="panel">
         <h2>Status history</h2>
         <ol className="timeline">
