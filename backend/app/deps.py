@@ -1,16 +1,12 @@
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
-from app.db.session import get_db
-
-from fastapi import HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
-
 from app.core.security import decode_access_token
+from app.db.session import get_db
 from app.models.user import User
-
 
 DbSession = Annotated[Session, Depends(get_db)]
 
@@ -32,7 +28,7 @@ def get_current_user(
     try:
         user = db.get(User, int(subject))
     except ValueError:
-        raise unauthorized
+        raise unauthorized from None
     if user is None:
         raise unauthorized
     return user

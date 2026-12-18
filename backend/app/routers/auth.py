@@ -1,14 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-
-from app.deps import DbSession
-from app.schemas.user import UserCreate, UserRead
-from app.services import user_service
 from typing import Annotated
 
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.core.security import create_access_token
+from app.deps import DbSession
 from app.schemas.token import Token
+from app.schemas.user import UserCreate, UserRead
+from app.services import user_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -18,7 +17,6 @@ def register(payload: UserCreate, db: DbSession):
     if user_service.get_by_email(db, payload.email):
         raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered")
     return user_service.create_user(db, payload)
-
 
 
 @router.post("/login", response_model=Token)

@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -37,7 +37,7 @@ class _ApplicationRules(BaseModel):
     @classmethod
     def make_timezone_aware(cls, value: datetime | None) -> datetime | None:
         if value is not None and value.tzinfo is None:
-            return value.replace(tzinfo=timezone.utc)
+            return value.replace(tzinfo=UTC)
         return value
 
     @model_validator(mode="after")
@@ -65,8 +65,8 @@ class ApplicationCreate(_ApplicationRules):
     @classmethod
     def interview_in_future(cls, value: datetime | None) -> datetime | None:
         if value is not None:
-            aware = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
-            if aware <= datetime.now(timezone.utc):
+            aware = value if value.tzinfo else value.replace(tzinfo=UTC)
+            if aware <= datetime.now(UTC):
                 raise ValueError("interview_date must be in the future")
         return value
 
@@ -104,6 +104,7 @@ class ApplicationRead(BaseModel):
     created_at: datetime
     updated_at: datetime
 
+
 class ApplicationQuery(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -137,6 +138,7 @@ class ApplicationList(BaseModel):
     total: int
     page: int
     page_size: int
+
 
 class StatusChange(BaseModel):
     status: ApplicationStatus

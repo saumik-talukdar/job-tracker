@@ -1,4 +1,4 @@
-from sqlalchemy import Select, select, func, ColumnElement, or_
+from sqlalchemy import ColumnElement, Select, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.application import Application
@@ -11,7 +11,7 @@ def _owned_query(application_id: int, user_id: int) -> Select[tuple[Application]
     return (
         select(Application)
         .where(Application.id == application_id, Application.user_id == user_id)
-        .options(selectinload(Application.history),selectinload(Application.notes))
+        .options(selectinload(Application.history), selectinload(Application.notes))
         .execution_options(populate_existing=True)
     )
 
@@ -59,9 +59,7 @@ def change_status(
     )
     application.status = new_status
     db.commit()
-    return db.execute(
-        _owned_query(application.id, application.user_id)
-    ).scalar_one()
+    return db.execute(_owned_query(application.id, application.user_id)).scalar_one()
 
 
 SORT_ORDERS = {
@@ -102,9 +100,9 @@ def list_for_user(
     db: Session, user_id: int, params: ApplicationQuery
 ) -> tuple[list[Application], int]:
     conditions = _conditions(user_id, params)
-    total = db.scalar(
-        select(func.count()).select_from(Application).where(*conditions)
-    ) or 0
+    total = (
+        db.scalar(select(func.count()).select_from(Application).where(*conditions)) or 0
+    )
     items = db.scalars(
         select(Application)
         .where(*conditions)

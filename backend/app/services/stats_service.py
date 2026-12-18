@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import extract, func, select
 from sqlalchemy.orm import Session
@@ -59,7 +59,7 @@ def monthly(db: Session, user_id: int) -> list[MonthlyCount]:
 
 
 def upcoming(db: Session, user_id: int, days: int = 14) -> list[Application]:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return list(
         db.scalars(
             select(Application)

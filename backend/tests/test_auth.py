@@ -1,3 +1,5 @@
+from app.core.security import create_access_token
+
 BASE = "/api/v1"
 
 
@@ -85,3 +87,19 @@ def test_me_returns_current_user(client, user, auth_headers):
     response = client.get(f"{BASE}/users/me", headers=auth_headers)
     assert response.status_code == 200
     assert response.json()["email"] == user.email
+
+
+def test_me_with_token_for_deleted_user_returns_401(client):
+    token = create_access_token(999999)  # no such user
+    response = client.get(
+        f"{BASE}/users/me", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert response.status_code == 401
+
+
+def test_me_with_non_numeric_subject_returns_401(client):
+    token = create_access_token("abc")
+    response = client.get(
+        f"{BASE}/users/me", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert response.status_code == 401

@@ -21,6 +21,7 @@ def create_user(db: Session, data: UserCreate) -> User:
     db.refresh(user)
     return user
 
+
 def authenticate(db: Session, email: str, password: str) -> User | None:
     user = get_by_email(db, email)
     if user is None or not verify_password(password, user.hashed_password):

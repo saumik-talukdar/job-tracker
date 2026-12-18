@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from app.models.note import Note
     from app.models.status_history import StatusHistory
 
+
 class Application(Base):
     __tablename__ = "applications"
     # Leads with user_id, so it also serves plain "all rows for this user" queries.
