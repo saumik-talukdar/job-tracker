@@ -80,3 +80,22 @@ export type ApplicationInput = {
   applied_date: string;
   interview_date: string | null;
 };
+
+export type StatusSummary = {
+  total: number;
+  by_status: Record<ApplicationStatus, number>;
+  response_rate: number;
+};
+
+export type MonthlyCount = {
+  month: string; // "2026-12"
+  count: number;
+};
+
+export type UpcomingInterview = {
+  id: number;
+  company: string;
+  role_title: string;
+  status: ApplicationStatus;
+  interview_date: string;
+};
